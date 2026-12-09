@@ -730,7 +730,8 @@ async fn errors_say_what_went_wrong() {
             err.message
         );
 
-        // `plf` fails silently where there is no function; the tool says so.
+        // `plf` fails where there is no function, silently in older Rizin;
+        // the tool says so either way.
         let err = s
             .call("il_function", json!({ "at": "0x0" }))
             .await

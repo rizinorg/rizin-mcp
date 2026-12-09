@@ -2221,8 +2221,9 @@ impl RizinServer {
     ) -> Result<CallToolResult, ErrorData> {
         let suffix = at_suffix(&p.at).mcp()?;
         let cmd = format!("plf{suffix}");
-        // `plf` fails without saying why (and before Rizin 0.10, a pipe only
-        // sees no output); the usual reason is that there is no function.
+        // `plf` fails where there is no function, with or without saying so
+        // (before Rizin 0.10, a pipe only sees no output); the hint to analyze
+        // first is what helps.
         let no_function = || {
             RizinError::InvalidArgument {
                 arg: p.at.clone().unwrap_or_else(|| "the current seek".into()),
@@ -2232,9 +2233,7 @@ impl RizinServer {
         };
         let out = match self.manager.cmd(&cmd).await {
             Ok(out) => out,
-            Err(RizinError::CommandFailed { detail, .. })
-                if detail.is_empty() && !self.has_function(&suffix).await =>
-            {
+            Err(RizinError::CommandFailed { .. }) if !self.has_function(&suffix).await => {
                 return Err(no_function());
             }
             Err(e) => return Err(e.to_error_data()),
