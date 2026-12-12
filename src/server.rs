@@ -489,13 +489,12 @@ impl RizinServer {
         }
     }
 
-    /// Write `bytes` at `loc` and read them back. `wx` reports success even
-    /// when it could not write (an unmapped address, a read-only map), saying
-    /// so only in an error message.
+    /// Write `bytes` at `loc` and read them back. Before Rizin 0.10, `wx`
+    /// reports success even when it could not write (an unmapped address, a
+    /// read-only map), saying so only in an error message.
     async fn write_verified(&self, loc: &str, bytes: &[u8]) -> Result<(), ErrorData> {
         let cmd = format!("wx {} @ {loc}", to_hex(bytes));
         let out = self.manager.exec(&cmd).await.mcp()?;
-        let out = crate::backend::check(&cmd, out).mcp()?;
         let failed = |detail: String| {
             RizinError::WriteFailed {
                 at: loc.to_string(),
@@ -504,6 +503,11 @@ impl RizinServer {
             }
             .to_error_data()
         };
+        // The same error whether the status or only the message says so.
+        if matches!(out.status, CmdStatus::Error | CmdStatus::Failed) {
+            return Err(failed(out.detail()));
+        }
+        let out = crate::backend::check(&cmd, out).mcp()?;
         let errors: Vec<&str> = out
             .messages
             .iter()

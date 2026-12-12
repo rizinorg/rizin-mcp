@@ -116,8 +116,8 @@ pub enum RizinError {
         raw: String,
     },
 
-    /// A write did not change the bytes: `wx` reports success even when it
-    /// could not write, so writes are read back.
+    /// A write failed or did not change the bytes: before Rizin 0.10, `wx`
+    /// reports success even when it could not write, so writes are read back.
     #[error("could not write {len} byte(s) at {at}: {detail}")]
     WriteFailed {
         /// The destination.

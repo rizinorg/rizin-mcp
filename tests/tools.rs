@@ -389,7 +389,8 @@ async fn writes_are_verified() {
         );
         assert_eq!(read("0x50", 4).await, "00000000", "{t:?}");
 
-        // `wx` says OK when it cannot write; the tools do not.
+        // `wx` says OK when it cannot write (before Rizin 0.10); the tools do
+        // not, and fail the same way when `wx` fails.
         for (tool, args) in [
             ("write_hex", json!({ "address": "0xdeadbeef", "hex": "90" })),
             (
@@ -403,6 +404,13 @@ async fn writes_are_verified() {
         ] {
             let err = s.call(tool, args).await.expect_err(tool);
             assert_eq!(err.code.0, -32001, "{t:?} {tool}: {err:?}");
+            assert!(
+                err.message.starts_with("could not write") && err.message.contains("0xdeadbeef"),
+                "{t:?} {tool}: {}",
+                err.message
+            );
+            let data = err.data.unwrap_or_default();
+            assert_eq!(data["at"], "0xdeadbeef", "{t:?} {tool}: {data}");
         }
         let w = s
             .ok(
