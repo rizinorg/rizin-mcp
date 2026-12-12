@@ -459,10 +459,11 @@ async fn raw_commands_return_what_rizin_says() {
         assert_eq!(r.is_error, Some(true), "{t:?}: {r:?}");
         assert!(text_of(&r).contains("nosuchflag"), "{t:?}: {r:?}");
 
-        // So do commands that succeed: Rizin 0.10 reports `e` as OK when it
-        // refuses the value, saying so only in a message.
+        // So does `e` refusing a value, which fails since Rizin 0.10 and
+        // reports OK before.
         let text = text_of(&run("e asm.bits=7").await);
         assert!(text.contains("cannot set '7'"), "{t:?}: {text}");
+        // A command that succeeds returns what it says, too.
         let r = run("ihj").await;
         assert_eq!(r.is_error, Some(false), "{t:?}: {r:?}");
         // The messages come as their own item, so the output stays JSON.
@@ -923,7 +924,8 @@ async fn annotations_change_the_analysis() {
             )
             .await
             .expect_err("unknown variable");
-        // `afvn` reports success here, only logging the error.
+        // Before Rizin 0.10, `afvn` reports success here, only logging the
+        // error.
         assert!(err.message.contains("nosuchvar"), "{t:?}: {}", err.message);
 
         // Comments keep shell metacharacters verbatim.

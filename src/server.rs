@@ -262,8 +262,8 @@ impl RizinServer {
     }
 
     /// Run a command that changes state, failing also when Rizin logs an
-    /// error but reports success, as `f`, `wx` and `Fs` do. A successful
-    /// command is recorded for `export_annotations`.
+    /// error but reports success, as `f`, `afvn`, `wx` and `Fs` do before
+    /// Rizin 0.10. A successful command is recorded for `export_annotations`.
     async fn cmd_strict(&self, cmd: &str) -> Result<String, ErrorData> {
         let out = self.manager.exec(cmd).await.mcp()?;
         let out = crate::backend::check(cmd, out).mcp()?;
@@ -758,7 +758,7 @@ impl RizinServer {
             && out.messages.iter().any(|m| m.starts_with("ERROR"));
         if !out.status.is_failure() && !legacy_failure {
             // A command can succeed and still say something the caller needs,
-            // e.g. `e` refusing a value with status OK.
+            // e.g. the warnings of `ihj`.
             if out.messages.is_empty() {
                 return Ok(self.text_result(out.output));
             }
@@ -2083,8 +2083,8 @@ impl RizinServer {
         let cmd = format!("Fs {path}");
         let out = self.manager.exec(&cmd).await.mcp()?;
         let out = crate::backend::check(&cmd, out).mcp()?;
-        // `Fs` reports success even when it cannot read a file, saying so only
-        // in an error message.
+        // Before Rizin 0.10, `Fs` reports success even when it cannot read a
+        // file, saying so only in an error message.
         let errors: Vec<&str> = out
             .messages
             .iter()

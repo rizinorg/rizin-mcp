@@ -174,9 +174,9 @@ produces the full listing, which the server then slices.
   `flirt_list`/`flirt_apply_sigdb` work against the signature database (sigdb)
   shipped with Rizin, while `flirt_apply`/`flirt_dump`/`flirt_create` work with
   individual `.sig`/`.pat` files. The two apply tools return how many functions
-  the signatures named; a missing file is an error, even though Rizin's `Fs`
-  itself reports success for it. (`function_signature_bytes` is unrelated to
-  FLIRT — it just returns a function's masked byte pattern.)
+  the signatures named; a missing file is an error, even though `Fs` itself
+  reports success for it before Rizin 0.10. (`function_signature_bytes` is
+  unrelated to FLIRT — it just returns a function's masked byte pattern.)
 - **Silhouette.** `silhouette`/`silhouette_test` drive the
   [rz-silhouette](https://github.com/rizinorg/rz-silhouette) plugin's `sil`
   command, which fetches symbols/hints from a Rizin Silhouette server. It needs
@@ -208,8 +208,9 @@ that failed is never mistaken for one that succeeded with no output:
   (`ERROR`, `WRONG_ARGS`, `INVALID`, `NONEXISTINGCMD`) and `detail`.
 - The raw `command` tool returns a tool result with `isError: true` instead,
   keeping whatever the line printed before it failed. It returns Rizin's
-  messages also when the command succeeded (e.g. `e asm.bits=7` is OK but
-  says `cannot set '7'`), as a text item after the output.
+  messages also when the command succeeded (e.g. the warnings of `ihj`, or
+  `cannot set '7'` of `e asm.bits=7`, which is OK before Rizin 0.10), as a text
+  item after the output.
 - Invalid tool arguments stay `-32602` (`invalid params`).
 
 The diagnostics come from Rizin's log in-process, and from the `rizin`
