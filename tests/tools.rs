@@ -511,6 +511,18 @@ async fn empty_session_and_open_failures() {
 }
 
 #[tokio::test]
+async fn an_unsigned_binary_has_no_signature() {
+    for t in transports() {
+        let s = Session::start(t, |_| {}).await;
+        s.ok("open_file", json!({ "path": target(), "analysis": "none" }))
+            .await;
+        // Null, whether `iCj` fails (Rizin 0.9) or prints a null signature.
+        let r = s.ok("signature_info", json!({})).await;
+        assert_eq!(r, json!({ "result": null }), "{t:?}");
+    }
+}
+
+#[tokio::test]
 async fn every_listing_returns_an_object() {
     // The argument-free read-only tools, plus a few taking a location.
     let calls = [

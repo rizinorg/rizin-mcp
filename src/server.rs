@@ -474,9 +474,9 @@ impl RizinServer {
 
     /// Run a JSON command, returning `default` when the command produced no
     /// output or failed while running. Used for optional metadata (absent on
-    /// some formats; `iCj` fails on an unsigned ELF) and for scans whose
-    /// database may be unavailable, so "no data" is not an error. A command
-    /// that does not exist or was called wrongly is still an error.
+    /// some formats; `iCj` fails on an unsigned ELF before Rizin 0.10) and for
+    /// scans whose database may be unavailable, so "no data" is not an error.
+    /// A command that does not exist or was called wrongly is still an error.
     async fn cmdj_optional(&self, cmd: &str, default: Value) -> Result<Value, ErrorData> {
         match self.manager.cmdj(cmd).await {
             Ok(value) => Ok(value),
@@ -1902,7 +1902,12 @@ impl RizinServer {
         annotations(read_only_hint = true, open_world_hint = false)
     )]
     async fn signature_info(&self) -> Result<CallToolResult, ErrorData> {
-        Ok(self.json_result(self.cmdj_optional("iCj", json!(null)).await?))
+        let value = self.cmdj_optional("iCj", json!(null)).await?;
+        // Rizin 0.10 prints this for an unsigned binary, where 0.9 fails.
+        if value == json!({ "signature": null }) {
+            return Ok(self.json_result(Value::Null));
+        }
+        Ok(self.json_result(value))
     }
 
     /// File version info (`iVj`).
